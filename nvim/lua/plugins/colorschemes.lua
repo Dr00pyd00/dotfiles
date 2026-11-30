@@ -26,7 +26,7 @@ return {
         },
       })
       -- COLORSCHEME PAR DEFAUT 
-      vim.cmd("colorscheme catppuccin-mocha")
+      vim.cmd("colorscheme tokyonight-night")
     end,
   },
   { "ellisonleao/gruvbox.nvim" },
