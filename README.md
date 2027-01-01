@@ -35,6 +35,9 @@ and debug / network tools:
 - strace 
 - ltrace 
 - gdb 
+- valgrind 
+- shellcheck 
+- manpages-dev 
 - lsof 
 - net-tools 
 - iproute2 
