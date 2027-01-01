@@ -1,4 +1,3 @@
-
 #!/usr/bin/env bash
 # ============================================================
 #  Personal Dev Setup — dotfiles installer
@@ -52,10 +51,10 @@ trap 'kill "$SUDO_KEEPALIVE_PID" 2>/dev/null || true' EXIT
 # 2. Paquets apt
 # ------------------------------------------------------------
 echo ">>> apt update..."
-sudo apt update -y
+sudo apt-get update -y
 
 echo ">>> Installing editor essentials..."
-sudo apt install -y \
+sudo DEBIAN_FRONTEND=noninteractive apt-get install -y \
   build-essential \
   curl wget \
   git \
@@ -64,14 +63,16 @@ sudo apt install -y \
   vim-gtk3 \
   xclip \
   ripgrep \
+  python3 \
+  python3-venv \
   tmux
 
 if [ "$MODE" = "full" ]; then
   echo ">>> apt upgrade..."
-  sudo apt upgrade -y
+  sudo DEBIAN_FRONTEND=noninteractive apt-get upgrade -y
 
   echo ">>> Installing extra dev tools..."
-  sudo apt install -y \
+  sudo DEBIAN_FRONTEND=noninteractive apt-get install -y \
     tree \
     htop \
     software-properties-common \
@@ -80,7 +81,7 @@ if [ "$MODE" = "full" ]; then
     python3-venv
 
   echo ">>> Installing debug & network tools..."
-  sudo apt install -y \
+  sudo DEBIAN_FRONTEND=noninteractive apt-get install -y \
     strace \
     ltrace \
     gdb \
@@ -94,7 +95,10 @@ fi
 # ------------------------------------------------------------
 # 3. Neovim (tarball dans /tmp, jamais dans le repo)
 # ------------------------------------------------------------
-echo ">>> Installing Neovim..."
+# version testee avec nvim/lazy-lock.json (pas "latest" : une nouvelle version
+# pourrait casser les plugins). A changer ici apres avoir teste.
+NVIM_VERSION="v0.12.2"
+echo ">>> Installing Neovim $NVIM_VERSION..."
 
 case "$(uname -m)" in
   x86_64)  NVIM_ARCH="linux-x86_64" ;;
@@ -106,7 +110,15 @@ NVIM_TMP="$(mktemp -d)"
 trap 'kill "$SUDO_KEEPALIVE_PID" 2>/dev/null || true; rm -rf "$NVIM_TMP"' EXIT
 
 curl -fL -o "$NVIM_TMP/nvim.tar.gz" \
-  "https://github.com/neovim/neovim/releases/latest/download/nvim-${NVIM_ARCH}.tar.gz"
+  "https://github.com/neovim/neovim/releases/download/${NVIM_VERSION}/nvim-${NVIM_ARCH}.tar.gz"
+
+# on verifie qu'il demarre AVANT de remplacer l'ancien (glibc trop vieille...)
+tar -C "$NVIM_TMP" -xzf "$NVIM_TMP/nvim.tar.gz"
+if ! "$NVIM_TMP/nvim-${NVIM_ARCH}/bin/nvim" --version >/dev/null 2>&1; then
+  echo "!! Neovim $NVIM_VERSION ne demarre pas sur ce systeme (trop ancien ?)." >&2
+  echo "!! Rien n'a ete remplace. Il faut Ubuntu 22.04+ ou Debian 12+." >&2
+  exit 1
+fi
 
 sudo rm -rf "/opt/nvim-${NVIM_ARCH}"
 sudo tar -C /opt -xzf "$NVIM_TMP/nvim.tar.gz"
@@ -126,10 +138,21 @@ node_ok() {
   [ "$major" -ge 18 ]
 }
 
-# charge nvm s'il est deja installe mais pas dans ce shell
-if [ -s "$NVM_DIR/nvm.sh" ]; then
+NPM_GLOBAL="$HOME/.npm-global"
+
+# nvm refuse de marcher si ~/.npmrc contient un "prefix"
+load_nvm() {
+  if [ -f "$HOME/.npmrc" ]; then
+    sed -i "\\#^prefix=$NPM_GLOBAL\$#d" "$HOME/.npmrc"
+  fi
   # shellcheck disable=SC1091
-  . "$NVM_DIR/nvm.sh"
+  . "$NVM_DIR/nvm.sh" --no-use
+}
+
+# nvm deja installe mais pas charge dans ce shell
+if ! node_ok && [ -s "$NVM_DIR/nvm.sh" ]; then
+  load_nvm
+  nvm use default >/dev/null 2>&1 || true
 fi
 
 if node_ok; then
@@ -139,28 +162,34 @@ else
   # nvm refuse de s'installer si NVM_DIR est defini mais pointe dans le vide
   mkdir -p "$NVM_DIR"
   curl -fsSL https://raw.githubusercontent.com/nvm-sh/nvm/v0.40.1/install.sh | bash
-  # shellcheck disable=SC1091
-  . "$NVM_DIR/nvm.sh"
+  load_nvm
   nvm install --lts
   nvm alias default 'lts/*'
   echo ">>> Node installe: $(node -v)"
 fi
 
-
 # ------------------------------------------------------------
 # 4.5. Config npm : paquets globaux dans le HOME (pas de sudo)
+#      Inutile avec nvm : il les met deja dans le HOME.
 # ------------------------------------------------------------
-echo ">>> Configuring npm global prefix..."
-NPM_GLOBAL="$HOME/.npm-global"
-mkdir -p "$NPM_GLOBAL"
-npm config set prefix "$NPM_GLOBAL"
-
-# ajoute au PATH si absent
-if ! grep -q '.npm-global/bin' "$HOME/.bashrc" 2>/dev/null; then
-  echo 'export PATH="$HOME/.npm-global/bin:$PATH"' >> "$HOME/.bashrc"
-  echo "+ PATH npm-global ajoute a ~/.bashrc"
-fi
-export PATH="$NPM_GLOBAL/bin:$PATH"
+case "$(command -v node)" in
+  "$NVM_DIR"/*)
+    if [ -f "$HOME/.npmrc" ]; then
+      sed -i "\\#^prefix=$NPM_GLOBAL\$#d" "$HOME/.npmrc"
+    fi
+    ;;
+  *)
+    echo ">>> Configuring npm global prefix..."
+    mkdir -p "$NPM_GLOBAL"
+    npm config set prefix "$NPM_GLOBAL"
+    # ajoute au PATH si absent
+    if ! grep -q '.npm-global/bin' "$HOME/.bashrc" 2>/dev/null; then
+      echo 'export PATH="$HOME/.npm-global/bin:$PATH"' >> "$HOME/.bashrc"
+      echo "+ PATH npm-global ajoute a ~/.bashrc"
+    fi
+    export PATH="$NPM_GLOBAL/bin:$PATH"
+    ;;
+esac
 
 # ------------------------------------------------------------
 # 5. tree-sitter CLI (necessaire pour :TSInstall)
@@ -248,10 +277,15 @@ vim +PlugInstall +qall </dev/null >/dev/null 2>&1 || echo "!! PlugInstall a echo
 # ------------------------------------------------------------
 # restore = installe les versions exactes de nvim/lazy-lock.json (sync les mettrait a jour)
 echo ">>> Restoring Neovim plugins (lazy-lock.json)..."
+# Le 1er lancement installe les plugins mais reecrit le lockfile : on le remet apres.
+LOCK="$DOTFILES_DIR/nvim/lazy-lock.json"
+cp "$LOCK" "$NVIM_TMP/lazy-lock.json"
+nvim --headless +qa </dev/null >/dev/null 2>&1 || true
+cp "$NVIM_TMP/lazy-lock.json" "$LOCK"
 nvim --headless "+Lazy! restore" +qa </dev/null 2>&1 | tail -3 || echo "!! Lazy restore incomplet, relance nvim manuellement"
 
 echo ">>> Installing LSP servers (mason)..."
-nvim --headless "+MasonInstall basedpyright emmet-language-server" +qa </dev/null >/dev/null 2>&1 \
+nvim --headless "+MasonInstall basedpyright clangd typescript-language-server css-lsp emmet-language-server" +qa </dev/null >/dev/null 2>&1 \
   || echo "!! MasonInstall a echoue, lance ':Mason' dans nvim"
 
 # ------------------------------------------------------------
