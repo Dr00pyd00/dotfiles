@@ -19,16 +19,19 @@ vim.keymap.set("n", "<leader>t", function()
   vim.cmd("terminal")
 end, { desc = "Terminal" })
 
--- Autocompletion 
+-- Autocompletion : active/desactive pour le type de fichier courant
+-- (on passe par setup.filetype car il est prioritaire sur le setup global,
+-- cf. python/js/ts dans plugins/cmp.lua)
 vim.keymap.set("n", "<leader>C", function()
   local cmp = require("cmp")
-  if cmp.get_config().completion.autocomplete then
-    cmp.setup({ completion = { autocomplete = false } })
-    print("Complétion OFF")
-  else
-    cmp.setup({ completion = { autocomplete = { cmp.TriggerEvent.TextChanged } } })
-    print("Complétion ON")
-  end
+  local ft = vim.bo.filetype
+  local actif = cmp.get_config().completion.autocomplete
+  cmp.setup.filetype(ft, {
+    completion = {
+      autocomplete = not actif and { cmp.TriggerEvent.TextChanged } or false,
+    },
+  })
+  print("Complétion " .. (actif and "OFF" or "ON") .. " (" .. ft .. ")")
 end, { desc = "Toggle complétion" })
 
 
