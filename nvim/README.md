@@ -48,7 +48,8 @@ Placer le curseur sur un nom (fonction, variable...), puis :
 | `gs` | Pareil, dans un split vertical |
 | `gD` | Aller à la déclaration (utile en C : le prototype dans le `.h`) |
 | `grr` | Lister tous les endroits où c'est **utilisé** |
-| `K` | Afficher la doc et le type |
+| `K` | Afficher la doc et le type. **`K` une 2e fois : entrer dans la fenêtre** (`j` / `k` pour défiler, `q` pour fermer) |
+| `Ctrl+s` | En mode insertion, entre les parenthèses d'un appel : afficher les paramètres attendus |
 | `grn` | Renommer partout dans le projet |
 | `gra` | Corrections proposées (ex. ajouter un import) |
 | `gO` | Lister les fonctions et symboles du fichier |
