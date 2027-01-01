@@ -11,9 +11,12 @@ return {
       completion = {
         autocomplete = false,
       },
+      preselect = cmp.PreselectMode.None, -- rien de choisi d'avance par le LSP
       mapping = cmp.mapping.preset.insert({
         ["<C-Space>"] = cmp.mapping.complete(),
-        ["<CR>"] = cmp.mapping.confirm({ select = true }),
+        -- select = false : Entree ne valide que si on a choisi avec Tab,
+        -- sinon simple retour a la ligne
+        ["<CR>"] = cmp.mapping.confirm({ select = false }),
         ["<Tab>"] = cmp.mapping.select_next_item(),
         ["<S-Tab>"] = cmp.mapping.select_prev_item(),
         ["<C-n>"] = cmp.mapping(function(fallback)

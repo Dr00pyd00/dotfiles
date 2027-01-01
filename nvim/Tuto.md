@@ -185,7 +185,7 @@ c'est `Ctrl+Space`, ou `Espace C` pour l'activer.
 |--------|--------|
 | `Tab` | Élément suivant |
 | `Shift+Tab` | Élément précédent |
-| `Entrée` | Confirmer la sélection |
+| `Entrée` | Valider la suggestion choisie avec `Tab` (sinon, retour à la ligne) |
 | `Ctrl+e` | Fermer le menu |
 | `Ctrl+Space` | Ouvrir le menu |
 
