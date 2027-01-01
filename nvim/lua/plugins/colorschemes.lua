@@ -1,6 +1,12 @@
 return {
-  { "Mofiqul/dracula.nvim" },
-  { "folke/tokyonight.nvim" },
+  {
+    "folke/tokyonight.nvim",
+    priority = 1000, -- charge avant les autres plugins
+    config = function()
+      -- COLORSCHEME PAR DEFAUT
+      vim.cmd("colorscheme tokyonight-night")
+    end,
+  },
   { "rebelot/kanagawa.nvim" },
   { "rose-pine/neovim", name = "rose-pine" },
   {
@@ -25,17 +31,9 @@ return {
           mason = true,
         },
       })
-      -- COLORSCHEME PAR DEFAUT 
-      vim.cmd("colorscheme tokyonight-night")
     end,
   },
   { "ellisonleao/gruvbox.nvim" },
-  { "bluz71/vim-moonfly-colors", name = "moonfly" },
   { "EdenEast/nightfox.nvim" },
-  { "projekt0n/github-nvim-theme" },
-  { "sainnhe/everforest" },
-  { "sainnhe/sonokai" },
-  { "navarasu/onedark.nvim" },
-  { "scottmckendry/cyberdream.nvim" },
 }
 
