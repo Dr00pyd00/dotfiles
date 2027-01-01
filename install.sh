@@ -63,6 +63,7 @@ sudo apt install -y \
   ca-certificates \
   vim-gtk3 \
   xclip \
+  ripgrep \
   tmux
 
 if [ "$MODE" = "full" ]; then

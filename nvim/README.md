@@ -2,6 +2,90 @@
 
 Ma configuration personnelle de Neovim, modulaire et versionnée.
 
+## Mes raccourcis
+
+Trou de mémoire ? `:verbose nmap <Space>` liste tous les raccourcis qui commencent
+par Espace. Fiche vim générale : [Tuto.md](Tuto.md).
+
+### Chercher (Telescope)
+
+| Raccourci | Action |
+|-----------|--------|
+| `Espace ff` | Chercher un fichier par son nom |
+| `Espace fg` | Chercher un texte dans tous les fichiers du projet (ripgrep) |
+| `Espace fb` | Revenir à un fichier déjà ouvert |
+
+Dans la fenêtre : `Ctrl+n` / `Ctrl+p` pour monter et descendre, `Entrée` pour ouvrir,
+`Ctrl+v` en split vertical, `Ctrl+x` en split horizontal, `Ctrl+c` pour fermer.
+
+### Explorateur de fichiers (Neo-tree)
+
+`Espace e` l'ouvre et le ferme. Ensuite, **dans l'explorateur** :
+
+| Touche | Action |
+|--------|--------|
+| `?` | **Aide : affiche toutes les touches** (la seule à retenir) |
+| `H` | Afficher / masquer les fichiers cachés (`.env`, `.gitignore`, fichiers ignorés par git) |
+| `Entrée` | Ouvrir le fichier ou le dossier |
+| `s` / `S` | Ouvrir en split vertical / horizontal |
+| `P` | Aperçu sans ouvrir |
+| `a` | Créer un fichier (finir par `/` pour un dossier) |
+| `r` | Renommer |
+| `d` | Supprimer |
+| `y` / `x` / `p` | Copier / couper / coller |
+| `/` | Filtrer par nom |
+| `z` | Replier tous les dossiers |
+| `R` | Rafraîchir |
+| `q` | Fermer |
+
+### Naviguer dans le code (LSP)
+
+Placer le curseur sur un nom (fonction, variable...), puis :
+
+| Raccourci | Action |
+|-----------|--------|
+| `gd` | Aller là où c'est **défini** |
+| `gs` | Pareil, dans un split vertical |
+| `gD` | Aller à la déclaration (utile en C : le prototype dans le `.h`) |
+| `grr` | Lister tous les endroits où c'est **utilisé** |
+| `K` | Afficher la doc et le type |
+| `grn` | Renommer partout dans le projet |
+| `gra` | Corrections proposées (ex. ajouter un import) |
+| `gO` | Lister les fonctions et symboles du fichier |
+| `Ctrl+o` / `Ctrl+i` | Revenir en arrière / en avant après un saut |
+
+`grr` ouvre une liste en bas : `Entrée` pour aller à un résultat, `:cclose` pour la
+fermer.
+
+### Erreurs
+
+| Raccourci | Action |
+|-----------|--------|
+| `]d` / `[d` | Erreur suivante / précédente |
+| `Espace E` | Lire le message complet de la ligne |
+
+### Complétion
+
+Le menu s'ouvre tout seul en Python, JavaScript et TypeScript. Ailleurs (C, C++,
+CSS...) c'est volontairement manuel.
+
+| Raccourci | Action |
+|-----------|--------|
+| `Ctrl+Space` | Ouvrir le menu |
+| `Tab` / `Shift+Tab` | Suggestion suivante / précédente |
+| `Entrée` | Valider |
+| `Ctrl+e` | Fermer le menu |
+| `Espace C` | Activer / désactiver l'ouverture auto pour ce type de fichier, jusqu'à la fermeture de Neovim |
+
+### Divers
+
+| Raccourci | Action |
+|-----------|--------|
+| `Espace t` | Terminal en bas (`i` pour écrire, `Ctrl+\` puis `Ctrl+n` pour en sortir) |
+| `gcc` / `gc` | Commenter la ligne / la sélection |
+| `Espace 0` | Activer / désactiver le surlignage de la ligne |
+| `Espace xe` | Entourer avec une abréviation Emmet (HTML / CSS) |
+
 ## Stack
 
 - **Neovim** 0.12
@@ -45,7 +129,7 @@ Pour lier seulement la config Neovim :
 ln -s ~/dotfiles/nvim ~/.config/nvim
 ```
 
-`Espace fg` a besoin de **ripgrep**, que le script n'installe pas :
+`Espace fg` a besoin de **ripgrep**. Le script l'installe, sinon à la main :
 
 ```bash
 sudo apt install ripgrep
@@ -76,35 +160,6 @@ nvim/
         ├── treesitter.lua
         └── vim-be-good.lua
 ```
-
-## Raccourcis principaux
-
-| Raccourci | Action |
-|-----------|--------|
-| `Espace ff` | Chercher un fichier |
-| `Espace fg` | Chercher dans les fichiers |
-| `Espace fb` | Buffers ouverts |
-| `Espace e` | Ouvrir / fermer l'explorateur |
-| `Espace E` | Afficher l'erreur de la ligne |
-| `Espace t` | Ouvrir un terminal en bas |
-| `Espace C` | Activer / désactiver la complétion automatique |
-| `Espace 0` | Activer / désactiver le surlignage de la ligne |
-| `Espace xe` | Entourer avec une abréviation Emmet |
-| `gd` / `gD` | Aller à la définition / déclaration |
-| `gs` | Définition dans un split vertical |
-| `K` | Documentation |
-
-### Autocomplétion
-
-Le menu s'ouvre tout seul en Python, JavaScript et TypeScript. Ailleurs (C, C++,
-CSS...) c'est volontairement manuel. `Espace C` inverse ce réglage pour le type de
-fichier courant, jusqu'à la fermeture de Neovim.
-
-| Raccourci | Action |
-|-----------|--------|
-| `Ctrl+Space` | Ouvrir le menu |
-| `Tab` / `Shift+Tab` | Élément suivant / précédent |
-| `Entrée` | Confirmer la sélection |
 
 ## Mettre à jour les plugins
 
