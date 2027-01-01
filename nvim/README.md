@@ -4,69 +4,77 @@ Ma configuration personnelle de Neovim, modulaire et versionnée.
 
 ## Stack
 
-- **Neovim** 0.11
-- **lazy.nvim** — gestionnaire de plugins
-- **Catppuccin Mocha** — thème
-- **Telescope** — recherche de fichiers
-- **Neo-tree** — explorateur de fichiers
-- **Pyright** — LSP Python (via Mason)
-- **nvim-cmp** — autocomplétion
+- **Neovim** 0.12
+- **lazy.nvim** : gestionnaire de plugins (versions figées dans `lazy-lock.json`)
+- **Tokyonight (night)** : thème par défaut, d'autres sont installés (`:colorscheme`)
+- **Telescope** : recherche de fichiers et de texte
+- **Neo-tree** : explorateur de fichiers
+- **Treesitter** : coloration et repli du code
+- **Mason + nvim-lspconfig** : serveurs LSP
+- **nvim-cmp** : autocomplétion
+- **gitsigns** : modifications git dans la marge
+- **nvim-emmet** : abréviations HTML
+- **vim-be-good** : entraînement aux mouvements vim
 
-## Installation rapide
+### Serveurs LSP
 
-> Testé sur Ubuntu 24. Nécessite `curl` et `git`.
+| Langage | Serveur |
+|---------|---------|
+| Python | `basedpyright` |
+| C / C++ | `clangd` |
+| JavaScript / TypeScript | `ts_ls` |
+| CSS | `cssls` |
+| HTML / CSS / JSX | `emmet_language_server` |
 
-```bash
-curl -sL https://raw.githubusercontent.com/Dr00pyd00/NeoVim-Setup/main/install.sh | bash
-```
+Mason les installe automatiquement au premier lancement.
 
-Puis recharge ton terminal :
+## Installation
 
-```bash
-source ~/.bashrc
-```
-
-Lance Neovim — les plugins s'installent automatiquement au premier démarrage :
-
-```bash
-nvim
-```
-
-## Installation manuelle
-
-Clone le repo dans `~/.config/nvim` :
+Cette config fait partie de mes dotfiles, le script installe Neovim, Node,
+tree-sitter CLI, les liens symboliques et les plugins :
 
 ```bash
-git clone git@github.com:Dr00pyd00/NeoVim-Setup.git ~/.config/nvim
+git clone https://github.com/Dr00pyd00/dotfiles ~/dotfiles
+cd ~/dotfiles
+./install.sh
 ```
 
-Ajoute Neovim au PATH dans ton `~/.bashrc` :
+Pour lier seulement la config Neovim :
 
 ```bash
-echo 'export PATH="$PATH:/opt/nvim/bin"' >> ~/.bashrc
-source ~/.bashrc
+ln -s ~/dotfiles/nvim ~/.config/nvim
 ```
 
-Lance Neovim — lazy.nvim installe tout au démarrage.
+`Espace fg` a besoin de **ripgrep**, que le script n'installe pas :
+
+```bash
+sudo apt install ripgrep
+```
 
 ## Structure
 
 ```
-~/.config/nvim/
+nvim/
 ├── init.lua                  ← point d'entrée
-├── install.sh                ← script d'installation automatique
+├── lazy-lock.json            ← versions exactes des plugins
+├── Tuto.md                   ← fiche de commandes
 ├── lsp/
-│   └── pyright.lua           ← config LSP Python
+│   └── basedpyright.lua      ← config LSP Python
 └── lua/
     ├── core/
     │   ├── options.lua       ← options vim
+    │   ├── keymaps.lua       ← raccourcis généraux
     │   └── lazy.lua          ← bootstrap lazy.nvim
-    └── plugins/
-        ├── catppuccin.lua
-        ├── telescope.lua
-        ├── neo-tree.lua
+    └── plugins/              ← un fichier par plugin
+        ├── cmp.lua
+        ├── colorschemes.lua
+        ├── emmet.lua
+        ├── gitsigns.lua
         ├── lsp.lua
-        └── cmp.lua
+        ├── neo-tree.lua
+        ├── telescope.lua
+        ├── treesitter.lua
+        └── vim-be-good.lua
 ```
 
 ## Raccourcis principaux
@@ -77,7 +85,41 @@ Lance Neovim — lazy.nvim installe tout au démarrage.
 | `Espace fg` | Chercher dans les fichiers |
 | `Espace fb` | Buffers ouverts |
 | `Espace e` | Ouvrir / fermer l'explorateur |
-| `Ctrl+Space` | Forcer l'autocomplétion |
-| `Tab` | Élément suivant dans le menu |
+| `Espace E` | Afficher l'erreur de la ligne |
+| `Espace t` | Ouvrir un terminal en bas |
+| `Espace C` | Activer / désactiver la complétion automatique |
+| `Espace 0` | Activer / désactiver le surlignage de la ligne |
+| `Espace xe` | Entourer avec une abréviation Emmet |
+| `gd` / `gD` | Aller à la définition / déclaration |
+| `gs` | Définition dans un split vertical |
+| `K` | Documentation |
+
+### Autocomplétion
+
+Le menu s'ouvre tout seul en Python, JavaScript et TypeScript. Ailleurs (C, C++,
+CSS...) c'est volontairement manuel. `Espace C` inverse ce réglage pour le type de
+fichier courant, jusqu'à la fermeture de Neovim.
+
+| Raccourci | Action |
+|-----------|--------|
+| `Ctrl+Space` | Ouvrir le menu |
+| `Tab` / `Shift+Tab` | Élément suivant / précédent |
 | `Entrée` | Confirmer la sélection |
 
+## Mettre à jour les plugins
+
+1. `:Lazy update`, puis vérifier que tout marche.
+2. Si oui, committer `lazy-lock.json`.
+3. Sinon, `git restore lazy-lock.json` puis `:Lazy restore` pour revenir en arrière.
+
+## Tester un changement sans casser la config
+
+`~/.config/nvim` pointe vers ce repo : changer de branche modifie donc la config
+active. Pour tester à côté, avec des plugins séparés :
+
+```bash
+cd ~/dotfiles
+git worktree add -b nvim-test ~/dotfiles-test
+ln -s ~/dotfiles-test/nvim ~/.config/nvim-test
+NVIM_APPNAME=nvim-test nvim
+```
