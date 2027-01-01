@@ -47,6 +47,8 @@
 | `ggVGd` | Sélectionner tout + supprimer |
 | `>` | Indenter la sélection |
 | `<` | Désindenter la sélection |
+| `gcc` | Commenter / décommenter la ligne |
+| `gc` | Commenter / décommenter la sélection |
 
 ---
 
@@ -76,6 +78,18 @@
 
 ---
 
+## Raccourcis perso (`lua/core/keymaps.lua`)
+
+| Raccourci | Action |
+|-----------|--------|
+| `Espace t` | Ouvrir un terminal en bas (`i` pour écrire, `Ctrl+\` puis `Ctrl+n` pour en sortir) |
+| `Espace E` | Afficher l'erreur de la ligne |
+| `Espace C` | Activer / désactiver la complétion auto pour le type de fichier courant |
+| `Espace 0` | Activer / désactiver le surlignage de la ligne |
+| `Espace xe` | Entourer avec une abréviation Emmet (HTML / CSS) |
+
+---
+
 ## Recherche
 
 | Commande | Action |
@@ -96,6 +110,7 @@
 | `:Lazy sync` | Installer / mettre à jour / nettoyer |
 | `:Lazy update` | Mettre à jour les plugins |
 | `:Lazy clean` | Supprimer les plugins inutilisés |
+| `:Lazy restore` | Revenir aux versions de `lazy-lock.json` |
 | `q` | Fermer l'interface Lazy |
 
 ---
@@ -116,7 +131,9 @@
 | `Entrée` | Ouvrir le fichier |
 | `Ctrl+v` | Ouvrir dans un split vertical |
 | `Ctrl+x` | Ouvrir dans un split horizontal |
-| `Escape` | Fermer Telescope |
+| `Ctrl+n` / `Ctrl+p` | Résultat suivant / précédent |
+| `Ctrl+c` | Fermer Telescope |
+| `Escape` | Mode normal, une 2e fois pour fermer |
 
 ---
 
@@ -137,6 +154,8 @@
 | `a` | Créer un fichier |
 | `d` | Supprimer |
 | `r` | Renommer |
+| `H` | Afficher / masquer les fichiers cachés |
+| `?` | Afficher l'aide |
 | `q` | Fermer Neo-tree |
 
 ---
@@ -146,13 +165,21 @@
 | Raccourci / Commande | Action |
 |----------------------|--------|
 | `gd` | Aller à la définition |
-| `gr` | Voir les références |
+| `gD` | Aller à la déclaration |
+| `gs` | Définition dans un split vertical |
+| `grr` | Voir les références |
+| `grn` | Renommer partout |
+| `gra` | Actions de code (corrections proposées) |
+| `gO` | Lister les fonctions et symboles du fichier |
 | `K` | Afficher la documentation |
 | `Ctrl+Space` | Forcer l'autocomplétion |
 | `:checkhealth lsp` | Vérifier l'état du LSP |
 | `:Mason` | Ouvrir le gestionnaire de serveurs LSP |
 
 **Menu d'autocomplétion (nvim-cmp) :**
+
+Il s'ouvre tout seul en Python, JavaScript et TypeScript. Ailleurs (C, C++, CSS...),
+c'est `Ctrl+Space`, ou `Espace C` pour l'activer.
 
 | Touche | Action |
 |--------|--------|
@@ -173,6 +200,11 @@
 | `H` | Hint — suggestion mineure |
 | `I` | Info — information |
 
+| Raccourci | Action |
+|-----------|--------|
+| `]d` / `[d` | Erreur suivante / précédente |
+| `Espace E` | Lire le message complet |
+
 ---
 
 ## Structure de la config
@@ -180,24 +212,28 @@
 ```
 ~/.config/nvim/
 ├── init.lua                  ← point d'entrée
+├── lazy-lock.json            ← versions exactes des plugins
 ├── lsp/
-│   └── pyright.lua           ← config serveur LSP Python
+│   └── basedpyright.lua      ← config serveur LSP Python
 └── lua/
-├── core/
-│   ├── options.lua       ← options vim
-│   └── lazy.lua          ← bootstrap lazy.nvim
-└── plugins/
-    ├── catppuccin.lua    ← thème
-    ├── telescope.lua     ← recherche de fichiers
-    ├── neo-tree.lua      ← explorateur de fichiers
-    ├── lsp.lua           ← Mason + serveurs LSP
-    └── cmp.lua           ← autocomplétion
+    ├── core/
+    │   ├── options.lua       ← options vim
+    │   ├── keymaps.lua       ← raccourcis généraux
+    │   └── lazy.lua          ← bootstrap lazy.nvim
+    └── plugins/
+        ├── cmp.lua           ← autocomplétion
+        ├── colorschemes.lua  ← thèmes
+        ├── emmet.lua         ← abréviations HTML
+        ├── gitsigns.lua      ← modifications git dans la marge
+        ├── lsp.lua           ← Mason + serveurs LSP
+        ├── neo-tree.lua      ← explorateur de fichiers
+        ├── telescope.lua     ← recherche de fichiers
+        ├── treesitter.lua    ← coloration du code
+        └── vim-be-good.lua   ← entraînement vim
 ```
 
 **Pour ajouter un plugin :**
 1. Créer un fichier dans `lua/plugins/nom-du-plugin.lua`
 2. Coller le bloc `return { ... }` depuis la page GitHub du plugin
 3. Relancer Neovim → lazy installe automatiquement
-
-
-
+4. Committer `lazy-lock.json` avec le nouveau fichier
