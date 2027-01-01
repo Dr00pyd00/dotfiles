@@ -75,6 +75,7 @@ CSS...) c'est volontairement manuel.
 | `Ctrl+Space` | Ouvrir le menu |
 | `Tab` / `Shift+Tab` | Suggestion suivante / précédente |
 | `Entrée` | Valider la suggestion choisie avec `Tab` (sinon, retour à la ligne) |
+| `Ctrl+f` / `Ctrl+b` | Faire défiler la doc vers le bas / le haut (dans tmux : `Ctrl+b` deux fois) |
 | `Ctrl+e` | Fermer le menu |
 | `Espace C` | Activer / désactiver l'ouverture auto pour ce type de fichier, jusqu'à la fermeture de Neovim |
 
