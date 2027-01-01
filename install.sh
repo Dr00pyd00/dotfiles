@@ -224,6 +224,14 @@ make_link "$DOTFILES_DIR/nvim"       "$HOME/.config/nvim"
 make_link "$DOTFILES_DIR/tmux/tmux.conf" "$HOME/.tmux.conf"
 
 # ------------------------------------------------------------
+# 6.5. Alias "aide" : affiche mes raccourcis nvim
+# ------------------------------------------------------------
+if ! grep -q '^alias aide=' "$HOME/.bashrc" 2>/dev/null; then
+  printf '\n# Affiche mes raccourcis nvim\nalias aide='"'"'less "%s/nvim/README.md"'"'"'\n' "$DOTFILES_DIR" >> "$HOME/.bashrc"
+  echo "+ alias aide ajoute a ~/.bashrc"
+fi
+
+# ------------------------------------------------------------
 # 7. vim-plug + plugins vim
 # ------------------------------------------------------------
 if [ ! -f "$HOME/.vim/autoload/plug.vim" ]; then
