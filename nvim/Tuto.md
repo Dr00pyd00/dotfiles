@@ -171,7 +171,8 @@
 | `grn` | Renommer partout |
 | `gra` | Actions de code (corrections proposées) |
 | `gO` | Lister les fonctions et symboles du fichier |
-| `K` | Afficher la documentation |
+| `K` | Afficher la documentation (`K` une 2e fois : entrer dans la fenêtre, `q` pour fermer) |
+| `Ctrl+s` | En mode insertion, dans un appel de fonction : afficher les paramètres attendus |
 | `Ctrl+Space` | Forcer l'autocomplétion |
 | `:checkhealth lsp` | Vérifier l'état du LSP |
 | `:Mason` | Ouvrir le gestionnaire de serveurs LSP |
@@ -186,6 +187,7 @@ c'est `Ctrl+Space`, ou `Espace C` pour l'activer.
 | `Tab` | Élément suivant |
 | `Shift+Tab` | Élément précédent |
 | `Entrée` | Valider la suggestion choisie avec `Tab` (sinon, retour à la ligne) |
+| `Ctrl+d` / `Ctrl+u` | Faire défiler la doc vers le bas / le haut (sans doc affichée, `Ctrl+u` efface le texte tapé sur la ligne) |
 | `Ctrl+e` | Fermer le menu |
 | `Ctrl+Space` | Ouvrir le menu |
 
