@@ -14,8 +14,8 @@ return {
       preselect = cmp.PreselectMode.None, -- rien de choisi d'avance par le LSP
       mapping = cmp.mapping.preset.insert({
         ["<C-Space>"] = cmp.mapping.complete(),
-        ["<C-f>"] = cmp.mapping.scroll_docs(4),  -- defile la doc vers le bas
-        ["<C-b>"] = cmp.mapping.scroll_docs(-4), -- et vers le haut
+        ["<C-d>"] = cmp.mapping.scroll_docs(4),  -- defile la doc vers le bas
+        ["<C-u>"] = cmp.mapping.scroll_docs(-4), -- et vers le haut
         -- select = false : Entree ne valide que si on a choisi avec Tab,
         -- sinon simple retour a la ligne
         ["<CR>"] = cmp.mapping.confirm({ select = false }),
