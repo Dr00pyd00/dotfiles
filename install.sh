@@ -237,8 +237,9 @@ vim +PlugInstall +qall </dev/null >/dev/null 2>&1 || echo "!! PlugInstall a echo
 # ------------------------------------------------------------
 # 8. Plugins Neovim (lazy) + serveurs LSP (mason)
 # ------------------------------------------------------------
-echo ">>> Syncing Neovim plugins (lazy.nvim)..."
-nvim --headless "+Lazy! sync" +qa </dev/null 2>&1 | tail -3 || echo "!! Lazy sync incomplet, relance nvim manuellement"
+# restore = installe les versions exactes de nvim/lazy-lock.json (sync les mettrait a jour)
+echo ">>> Restoring Neovim plugins (lazy-lock.json)..."
+nvim --headless "+Lazy! restore" +qa </dev/null 2>&1 | tail -3 || echo "!! Lazy restore incomplet, relance nvim manuellement"
 
 echo ">>> Installing LSP servers (mason)..."
 nvim --headless "+MasonInstall basedpyright emmet-language-server" +qa </dev/null >/dev/null 2>&1 \
