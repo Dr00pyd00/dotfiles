@@ -7,13 +7,6 @@ call plug#begin('~/.vim/plugged')
 
 Plug 'morhetz/gruvbox'
 Plug 'catppuccin/vim', { 'as': 'catppuccin' }
-Plug 'arcticicestudio/nord-vim'
-Plug 'joshdick/onedark.vim'
-Plug 'sainnhe/everforest'
-Plug 'sainnhe/gruvbox-material'
-Plug 'rose-pine/vim'
-Plug 'sainnhe/sonokai'
-Plug 'sainnhe/edge'
 Plug 'ghifarit53/tokyonight-vim'
 
 call plug#end()
@@ -22,10 +15,11 @@ call plug#end()
 " Apparence
 " =========================
 set background=dark
-silent! colorscheme catppuccin_mocha
+set termguicolors
+let g:tokyonight_style = 'night'
+silent! colorscheme tokyonight
 set number
 set cursorline
-set termguicolors
 
 " =========================
 " Tabulation : 4 espaces
