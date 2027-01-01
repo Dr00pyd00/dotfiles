@@ -123,3 +123,30 @@ git worktree add -b nvim-test ~/dotfiles-test
 ln -s ~/dotfiles-test/nvim ~/.config/nvim-test
 NVIM_APPNAME=nvim-test nvim
 ```
+
+## Revenir à la V1
+
+La V1 est la config d'avant le nettoyage : Telescope 0.1.8, 13 thèmes et l'ancien
+`Espace C`. Le commit `d026057` la contient, avec les versions exactes de ses plugins.
+
+```bash
+cd ~/dotfiles
+git restore --source=d026057 -- nvim/lua nvim/lazy-lock.json
+nvim --headless +qa        # reinstalle les themes supprimes
+git restore --source=d026057 -- nvim/lazy-lock.json
+nvim "+Lazy! restore"
+```
+
+Le lockfile est restauré deux fois exprès : lazy.nvim le réécrit quand il installe
+les plugins manquants.
+
+Relancer ensuite Neovim. Si la V1 convient, committer ; sinon, pour repasser à la
+version actuelle :
+
+```bash
+cd ~/dotfiles
+git restore nvim/lua nvim/lazy-lock.json
+nvim "+Lazy! restore" "+Lazy! clean"
+```
+
+Attention : ces commandes écrasent les modifications non committées de `nvim/lua`.
