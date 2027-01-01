@@ -284,6 +284,26 @@ nvim --headless +qa </dev/null >/dev/null 2>&1 || true
 cp "$NVIM_TMP/lazy-lock.json" "$LOCK"
 nvim --headless "+Lazy! restore" +qa </dev/null 2>&1 | tail -3 || echo "!! Lazy restore incomplet, relance nvim manuellement"
 
+echo ">>> Installing treesitter parsers..."
+cat > "$NVIM_TMP/parsers.lua" <<'LUA'
+local ts = require("nvim-treesitter")
+local function manquants()
+  local ok = ts.get_installed("parsers")
+  return vim.tbl_filter(function(l) return not vim.list_contains(ok, l) end, vim.g.ts_parsers)
+end
+local m = manquants()
+-- force : reinstalle aussi les parsers restes a moitie installes
+if #m > 0 then ts.install(m, { force = true }):wait(300000) end
+m = manquants()
+if #m > 0 then
+  io.stderr:write("\nparsers manquants: " .. table.concat(m, " ") .. "\n")
+  vim.cmd("cquit")
+end
+vim.cmd("qa")
+LUA
+nvim --headless -c "luafile $NVIM_TMP/parsers.lua" </dev/null 2>&1 | tail -1 \
+  || echo "!! Parsers incomplets, lance ':TSInstall <langage>' dans nvim"
+
 echo ">>> Installing LSP servers (mason)..."
 nvim --headless "+MasonInstall basedpyright clangd typescript-language-server css-lsp emmet-language-server" +qa </dev/null >/dev/null 2>&1 \
   || echo "!! MasonInstall a echoue, lance ':Mason' dans nvim"
